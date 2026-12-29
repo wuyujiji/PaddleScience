@@ -1,11 +1,14 @@
 colorlog
 einops
+fsspec[http]>=2024.6
 h5py
+healpy>=1.19,<1.20
 hydra-core
 imageio
 matplotlib
 meshio==5.3.4
 numpy>=1.20.0,<2.0.0
+pandas>=2.2
 psutil
 pydantic>=2.5.0
 pyevtk
@@ -22,3 +25,4 @@ trimesh
 typing-extensions
 wget
 xarray
+zarr>=2.18,<3

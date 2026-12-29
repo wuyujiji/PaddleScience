@@ -90,6 +90,7 @@ def apply_mse_loss_patch() -> bool:
     from paddle.base.data_feeder import check_variable_and_dtype
     from paddle.framework import in_dynamic_mode
     from paddle.utils.decorator_utils import legacy_reduction_decorator
+    from paddle.utils.decorator_utils import param_one_alias
 
     allowed_dtypes = ["float16", "uint16", "float32", "float64"]
 
@@ -114,16 +115,25 @@ def apply_mse_loss_patch() -> bool:
         return paddle.sum(sq, name=name)
 
     def _wrap_mse_loss(orig: Callable[..., Any]) -> Callable[..., Any]:
-        @legacy_reduction_decorator(
-            overload_args_list=[
-                "input",
-                "target",
-                "size_average",
-                "reduce",
-                "reduction",
-            ],
-            alias_mapping={"target": "label"},
-        )
+        # Newer Paddle turns legacy_reduction_decorator into a factory that
+        # accepts overload_args_list/alias_mapping. CoreX Paddle 3.4 still uses
+        # it as a plain __init__ decorator, and mse_loss aliases target->label
+        # with param_one_alias instead.
+        try:
+            mse_loss_decorator = legacy_reduction_decorator(
+                overload_args_list=[
+                    "input",
+                    "target",
+                    "size_average",
+                    "reduce",
+                    "reduction",
+                ],
+                alias_mapping={"target": "label"},
+            )
+        except TypeError:
+            mse_loss_decorator = param_one_alias(["label", "target"])
+
+        @mse_loss_decorator
         def mse_loss(
             input: Any,
             label: Any,

@@ -7,6 +7,7 @@ stage3_pass_cases="graphcast,operator_learning,regae,unetformer,perovskite_solar
 stage4_pass_cases="kmcast,nls_mb,topopt"
 stage5_pass_cases="extformer_moe"
 stage6_pass_cases="gpinn,ide,laplace,quick_start"
+stage7_pass_cases="mosaic,weather_rf,stldm_denoiser"
 # Collect every stageN_pass_cases group, so adding a new stage needs no change here.
 all_passed_cases=""
 while IFS= read -r stage_var; do
